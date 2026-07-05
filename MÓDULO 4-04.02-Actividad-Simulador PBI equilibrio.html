@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo de Determinación del Ingreso de Equilibrio - FCE UNLP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      font-style: normal !important;
+      background-color: #fafafa;
+    }
+    * {
+      font-style: normal !important;
+    }
+    .text-unlp {
+      color: rgb(0, 182, 172);
+    }
+    .bg-unlp {
+      background-color: rgb(0, 182, 172);
+    }
+    .border-unlp {
+      border-color: rgb(0, 182, 172);
+    }
+    .focus-unlp:focus {
+      outline-color: rgb(0, 182, 172);
+    }
+  </style>
+</head>
+<body class="bg-[#fafafa] text-[#1a1a1a] min-h-screen flex flex-col antialiased">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-100 sticky top-0 z-50 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img 
+          src="https://www.econo.unlp.edu.ar/frontend/clients/347d0ec0744bd6d573afb5b0b217298ef55d02f2/menu/logo_econo2025-b755722088d8a1ef4a10718a4144c9dd.svg" 
+          alt="FCE UNLP Logo" 
+          class="h-10 w-auto"
+        />
+        <div class="h-6 w-px bg-gray-200 hidden sm:block"></div>
+        <div>
+          <h1 class="text-lg font-bold text-unlp leading-tight">
+            Modelo de determinación del ingreso de equilibrio
+          </h1>
+          <p class="text-xs text-gray-500 font-medium">
+            Introducción a la Economía — FCE UNLP
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold px-2.5 py-1 bg-teal-50 text-teal-800 rounded-full border border-teal-100">
+          Simulador Autocontenido Offline
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Left Column (Controls & Presets) -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+      
+      <!-- Type of Economy Segment -->
+      <div class="bg-white rounded-xl p-5 border border-gray-100">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
+          Configuración Estructural
+        </h2>
+        <div class="grid grid-cols-2 gap-2 bg-gray-50 p-1 rounded-lg">
+          <button 
+            id="btn-mode-cerrada"
+            onclick="setMode('cerrada')"
+            class="py-2 text-sm font-semibold rounded-md transition-all text-white bg-unlp"
+          >
+            Economía Cerrada
+          </button>
+          <button 
+            id="btn-mode-abierta"
+            onclick="setMode('abierta')"
+            class="py-2 text-sm font-semibold rounded-md transition-all text-gray-600 hover:text-gray-900"
+          >
+            Economía Abierta
+          </button>
+        </div>
+        <p id="mode-desc" class="text-xs text-gray-500 mt-3 font-medium">
+          Economía Cerrada con sector público. La propensión marginal a importar (PMgM) se restringe a valores mínimos representativos (0,05 a 0,20).
+        </p>
+      </div>
+
+      <!-- Parameters Card -->
+      <div class="bg-white rounded-xl p-5 border border-gray-100 flex flex-col gap-5">
+        <div>
+          <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            Parámetros del Simulador
+          </h2>
+          <p class="text-xs text-gray-400">
+            Ajusta las inyecciones y las propensiones para ver los efectos instantáneos.
+          </p>
+        </div>
+
+        <!-- C0 Fixed Indicator -->
+        <div class="p-3 bg-gray-50 rounded-lg flex justify-between items-center border border-gray-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+            <span class="text-xs font-semibold text-gray-700">Consumo Autónomo (Co)</span>
+          </div>
+          <span class="text-xs font-bold font-mono text-gray-900 bg-white px-2 py-0.5 rounded border border-gray-200">
+            100,00
+          </span>
+        </div>
+
+        <!-- Inversion (I) Slider -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slide-inversion" class="font-semibold text-gray-700">
+              Inversión Autónoma (I)
+            </label>
+            <span id="val-inversion" class="font-bold font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
+              80,00
+            </span>
+          </div>
+          <input 
+            type="range" 
+            id="slide-inversion" 
+            min="20" 
+            max="200" 
+            step="5" 
+            value="80" 
+            oninput="updateVal('inversion', this.value)"
+            class="w-full accent-[rgb(0,182,172)] cursor-pointer"
+          />
+          <div class="flex justify-between text-[10px] text-gray-400">
+            <span>20,00</span>
+            <span>200,00</span>
+          </div>
+        </div>
+
+        <!-- Gasto (G) Slider -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slide-gasto" class="font-semibold text-gray-700">
+              Gasto Público Autónomo (G)
+            </label>
+            <span id="val-gasto" class="font-bold font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
+              100,00
+            </span>
+          </div>
+          <input 
+            type="range" 
+            id="slide-gasto" 
+            min="20" 
+            max="200" 
+            step="5" 
+            value="100" 
+            oninput="updateVal('gasto', this.value)"
+            class="w-full accent-[rgb(0,182,172)] cursor-pointer"
+          />
+          <div class="flex justify-between text-[10px] text-gray-400">
+            <span>20,00</span>
+            <span>200,00</span>
+          </div>
+        </div>
+
+        <!-- Exportaciones (X) Slider -->
+        <div id="container-exportaciones" class="flex flex-col gap-1.5 opacity-40 pointer-events-none transition-all">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slide-exportaciones" class="font-semibold text-gray-700">
+              Exportaciones Autónomas (X)
+            </label>
+            <span id="val-exportaciones" class="font-bold font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
+              0,00
+            </span>
+          </div>
+          <input 
+            type="range" 
+            id="slide-exportaciones" 
+            min="0" 
+            max="200" 
+            step="5" 
+            value="0" 
+            oninput="updateVal('exportaciones', this.value)"
+            class="w-full accent-[rgb(0,182,172)] cursor-pointer"
+          />
+          <div class="flex justify-between text-[10px] text-gray-400">
+            <span>0,00</span>
+            <span>200,00</span>
+          </div>
+        </div>
+
+        <!-- PMgC Slider -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slide-pmgc" class="font-semibold text-gray-700">
+              Propensión Marginal a Consumir (PMgC)
+            </label>
+            <span id="val-pmgc" class="font-bold font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
+              0,80
+            </span>
+          </div>
+          <input 
+            type="range" 
+            id="slide-pmgc" 
+            min="0.50" 
+            max="0.95" 
+            step="0.01" 
+            value="0.80" 
+            oninput="updateVal('pmgc', this.value)"
+            class="w-full accent-[rgb(0,182,172)] cursor-pointer"
+          />
+          <div class="flex justify-between text-[10px] text-gray-400">
+            <span>0,50</span>
+            <span>0,95</span>
+          </div>
+        </div>
+
+        <!-- PMgM Slider -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slide-pmgm" class="font-semibold text-gray-700">
+              Propensión Marginal a Importar (PMgM)
+            </label>
+            <span id="val-pmgm" class="font-bold font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
+              0,10
+            </span>
+          </div>
+          <input 
+            type="range" 
+            id="slide-pmgm" 
+            min="0.05" 
+            max="0.20" 
+            step="0.01" 
+            value="0.10" 
+            oninput="updateVal('pmgm', this.value)"
+            class="w-full accent-[rgb(0,182,172)] cursor-pointer"
+          />
+          <div class="flex justify-between text-[10px] text-gray-400">
+            <span id="lbl-pmgm-min">0,05</span>
+            <span id="lbl-pmgm-max">0,20</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Scenarios Card -->
+      <div class="bg-white rounded-xl p-5 border border-gray-100">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
+          Escenarios Pedagógicos (Shock)
+        </h2>
+        <div class="flex flex-col gap-2">
+          <button onclick="loadPreset(0)" class="text-left p-3 rounded-lg border border-teal-500 bg-teal-50/20 hover:bg-teal-50/40 transition-all">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-gray-800">Estado Base Equilibrado</span>
+              <span class="text-[10px] px-2 py-0.5 bg-teal-100 text-teal-800 font-semibold rounded">Estándar</span>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-1">Configuración estándar con filtraciones bajas de importaciones.</p>
+          </button>
+          
+          <button onclick="loadPreset(1)" class="text-left p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition-all">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-gray-800">Shock de Exportaciones Agrícolas</span>
+              <span class="text-[10px] px-2 py-0.5 bg-blue-100 text-blue-800 font-semibold rounded">Shock Externo</span>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-1">Aumento de exportaciones en economía abierta.</p>
+          </button>
+
+          <button onclick="loadPreset(2)" class="text-left p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition-all">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-gray-800">Austeridad Fiscal (Ajuste)</span>
+              <span class="text-[10px] px-2 py-0.5 bg-red-100 text-red-800 font-semibold rounded">Contracción</span>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-1">Caída severa del Gasto Público en economía cerrada.</p>
+          </button>
+
+          <button onclick="loadPreset(3)" class="text-left p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition-all">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-gray-800">Apertura Comercial Estructural</span>
+              <span class="text-[10px] px-2 py-0.5 bg-purple-100 text-purple-800 font-semibold rounded">Apertura</span>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-1">La PMgM alta reduce el multiplicador y el PBI.</p>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column (Graph, Feedback & Formulas) -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      
+      <!-- Graph Display -->
+      <div class="bg-white rounded-xl p-5 border border-gray-100 flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-gray-800">Representación Gráfica: Cruz Keynesiana</h2>
+            <p class="text-xs text-gray-400">Visualiza la intersección de equilibrio entre la Oferta (PBI) y la Demanda Agregada.</p>
+          </div>
+          <button onclick="resetValues()" class="p-1.5 hover:bg-gray-50 text-gray-500 rounded border border-gray-100 transition-all" title="Resetear valores">
+            Reset
+          </button>
+        </div>
+
+        <div id="canvas-container" class="w-full h-[400px] bg-[#fcfcfc] rounded-lg border border-gray-100 relative">
+          <canvas id="main-canvas" class="w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <!-- Dynamic Feedback Banner -->
+      <div class="bg-teal-50 border border-teal-100 rounded-xl p-5 text-teal-900">
+        <p id="feedback-text" class="text-center text-sm md:text-base font-semibold leading-relaxed">
+          Has alcanzado un PBI de equilibrio de <strong id="fb-pbi" class="text-unlp text-lg">660,00</strong>. Con una PMgM de <strong id="fb-pmgm" class="text-unlp text-lg">0,10</strong>, el multiplicador es <strong id="fb-mult" class="text-unlp text-lg">3,33</strong>.
+        </p>
+      </div>
+
+      <!-- Bento-style explanation and maths -->
+      <div class="bg-white rounded-xl p-5 border border-gray-100">
+        <div class="border-b border-gray-100 pb-3 mb-4 flex gap-4">
+          <button id="tab-btn-calculo" onclick="setTab('calculo')" class="text-xs font-bold pb-2 border-b-2 border-unlp text-unlp">
+            Cálculo Desglosado
+          </button>
+          <button id="tab-btn-intuicion" onclick="setTab('intuicion')" class="text-xs font-bold pb-2 border-b-2 border-transparent text-gray-500 hover:text-gray-900">
+            Intuición Económica
+          </button>
+        </div>
+
+        <!-- Tab Content: Calculo -->
+        <div id="tab-calculo" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3 bg-gray-50 rounded-lg border border-gray-100">
+              <span class="text-[10px] font-bold text-gray-400 uppercase">1. Multiplicador (k)</span>
+              <div class="text-lg font-bold font-mono mt-1 text-gray-800" id="math-mult">3,33</div>
+              <p class="text-[10px] text-gray-400 mt-1 leading-tight">Formula: 1 / (1 - PMgC + PMgM)</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded-lg border border-gray-100">
+              <span class="text-[10px] font-bold text-gray-400 uppercase">2. Gasto Autónomo (A)</span>
+              <div class="text-lg font-bold font-mono mt-1 text-gray-800" id="math-aut">230,00</div>
+              <p class="text-[10px] text-gray-400 mt-1 leading-tight">Formula: Co + I + G + X</p>
+            </div>
+            <div class="p-3 bg-teal-50/50 rounded-lg border border-teal-100">
+              <span class="text-[10px] font-bold text-teal-800 uppercase">3. PBI de Equilibrio (Y*)</span>
+              <div class="text-lg font-bold font-mono mt-1 text-unlp" id="math-pbi">766,67</div>
+              <p class="text-[10px] text-teal-700 mt-1 leading-tight">Formula: k × A</p>
+            </div>
+          </div>
+
+          <div class="p-4 bg-gray-50 rounded-lg border border-gray-100">
+            <h3 class="text-xs font-bold text-gray-700 uppercase mb-2">Desglose de la Ecuación del PBI:</h3>
+            <div class="font-mono text-xs text-gray-600 space-y-1.5 overflow-x-auto">
+              <div>Y = (Co + I + G + X) / (1 - PMgC + PMgM)</div>
+              <div id="math-step-1">Y = (100 + 80 + 100 + 0) / (1 - 0,80 + 0,10)</div>
+              <div id="math-step-2">Y = 280 / 0,30</div>
+              <div id="math-step-3" class="text-unlp font-bold">Y* = 933,33</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Content: Intuicion -->
+        <div id="tab-intuicion" class="space-y-3 hidden text-xs text-gray-600 leading-relaxed">
+          <p>
+            En este modelo, el <strong>multiplicador keynesiano</strong> indica en cuántas unidades se incrementa el PBI de equilibrio ante un aumento de una unidad monetaria en el gasto autónomo (inyecciones).
+          </p>
+          <p>
+            Las <strong>Inyecciones (I + G + X)</strong> dinamizan la demanda e incrementan la producción. Sin embargo, no todo el ingreso generado se vuelve a gastar en la economía nacional. Existen <strong>filtraciones</strong>:
+          </p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>El ahorro (determinado por la propensión marginal a ahorrar, 1 - PMgC).</li>
+            <li>Las importaciones (determinadas por la <strong>Propensión Marginal a Importar, PMgM</strong>).</li>
+          </ul>
+          <p class="mt-2 bg-yellow-50 border border-yellow-100 p-3 rounded-lg text-yellow-900 font-medium">
+            <strong>Relación clave:</strong> Cuanto mayor sea la PMgM, mayor será la porción de ingresos que se fuga de la economía local para pagar productos importados. Como consecuencia, el efecto multiplicador disminuye, reduciendo el impacto expansivo de cualquier inyección autónoma sobre el PBI nacional.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-100 py-6 px-4 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+      <div>
+        <p>© 2026 Facultad de Ciencias Económicas — Universidad Nacional de La Plata</p>
+        <p class="mt-0.5">Diseño optimizado de alto rendimiento para cátedras de Introducción a la Economía.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-1 bg-gray-100 rounded text-gray-600 font-semibold font-mono">No ∑ Icons</span>
+        <span class="px-2 py-1 bg-gray-100 rounded text-gray-600 font-semibold font-mono">HTML5 Canvas</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // State variables initialized with downloaded state values
+    let mode = "abierta";
+    const C0 = 100;
+    let inversion = 80;
+    let gasto = 100;
+    let exportaciones = 50;
+    let pmgc = 0.8;
+    let pmgm = 0.4;
+    let activeTab = "calculo";
+
+    const presets = [{"name":"Alineación Inicial / Estado Base","mode":"cerrada","inversion":80,"gasto":100,"exportaciones":50,"pmgc":0.8,"pmgm":0.1,"description":"Estado base equilibrado. Permite analizar un modelo estándar con filtraciones moderadas por importaciones y un multiplicador de 3,33.","badge":"Estándar"},{"name":"Shock de Exportaciones (Auge Agrícola)","mode":"abierta","inversion":100,"gasto":120,"exportaciones":180,"pmgc":0.8,"pmgm":0.35,"description":"Un aumento significativo en la demanda global incrementa las exportaciones (X), expandiendo el gasto autónomo y elevando el PBI de equilibrio.","badge":"Shock Externo"},{"name":"Austeridad Fiscal (Ajuste del Gasto)","mode":"cerrada","inversion":90,"gasto":40,"exportaciones":30,"pmgc":0.75,"pmgm":0.12,"description":"Una fuerte contracción en el Gasto Público (G) deprime la demanda agregada, reduciendo drásticamente el PBI de equilibrio.","badge":"Contracción"},{"name":"Apertura Comercial Estructural","mode":"abierta","inversion":120,"gasto":130,"exportaciones":100,"pmgc":0.82,"pmgm":0.55,"description":"La apertura de la economía incrementa fuertemente la PMgM. Aunque las inyecciones son estables, el multiplicador cae, enfriando el PBI.","badge":"Apertura"},{"name":"Estímulo al Consumo Doméstico","mode":"cerrada","inversion":110,"gasto":140,"exportaciones":50,"pmgc":0.92,"pmgm":0.08,"description":"Políticas distributivas elevan la propensión a consumir (PMgC), reduciendo el denominador del multiplicador e impulsando fuertemente el PBI.","badge":"Estímulo"}];
+
+    // UI elements cache
+    const canvas = document.getElementById("main-canvas");
+    const container = document.getElementById("canvas-container");
+    const fbPbi = document.getElementById("fb-pbi");
+    const fbPmgm = document.getElementById("fb-pmgm");
+    const fbMult = document.getElementById("fb-mult");
+    const feedbackText = document.getElementById("feedback-text");
+
+    // Sliders
+    const sInversion = document.getElementById("slide-inversion");
+    const sGasto = document.getElementById("slide-gasto");
+    const sExportaciones = document.getElementById("slide-exportaciones");
+    const sPmgc = document.getElementById("slide-pmgc");
+    const sPmgm = document.getElementById("slide-pmgm");
+
+    // Val labels
+    const vInversion = document.getElementById("val-inversion");
+    const vGasto = document.getElementById("val-gasto");
+    const vExportaciones = document.getElementById("val-exportaciones");
+    const vPmgc = document.getElementById("val-pmgc");
+    const vPmgm = document.getElementById("val-pmgm");
+
+    // Container exportaciones
+    const cExportaciones = document.getElementById("container-exportaciones");
+
+    // Number formatter (dot for thousands, comma for decimals)
+    function formatNum(val, decimals = 2) {
+      if (isNaN(val) || !isFinite(val)) return "—";
+      const parts = val.toFixed(decimals).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return parts.join(',');
+    }
+
+    // Set interactive mode
+    function setMode(newMode) {
+      mode = newMode;
+      const btnCerrada = document.getElementById("btn-mode-cerrada");
+      const btnAbierta = document.getElementById("btn-mode-abierta");
+      const desc = document.getElementById("mode-desc");
+      const lblMin = document.getElementById("lbl-pmgm-min");
+      const lblMax = document.getElementById("lbl-pmgm-max");
+
+      if (newMode === 'cerrada') {
+        btnCerrada.className = "py-2 text-sm font-semibold rounded-md transition-all text-white bg-unlp";
+        btnAbierta.className = "py-2 text-sm font-semibold rounded-md transition-all text-gray-600 hover:text-gray-900";
+        desc.innerText = "Economía Cerrada con sector público. La propensión marginal a importar (PMgM) se restringe a valores mínimos representativos (0,05 a 0,20).";
+        
+        cExportaciones.className = "flex flex-col gap-1.5 opacity-40 pointer-events-none transition-all";
+        
+        sPmgm.min = "0.05";
+        sPmgm.max = "0.20";
+        lblMin.innerText = "0,05";
+        lblMax.innerText = "0,20";
+        if (pmgm < 0.05 || pmgm > 0.20) {
+          pmgm = 0.10;
+        }
+      } else {
+        btnCerrada.className = "py-2 text-sm font-semibold rounded-md transition-all text-gray-600 hover:text-gray-900";
+        btnAbierta.className = "py-2 text-sm font-semibold rounded-md transition-all text-white bg-unlp";
+        desc.innerText = "Economía Abierta. Incorpora exportaciones autónomas (X) e incrementa las filtraciones de divisas elevando el rango de la PMgM (0,30 a 0,60).";
+        
+        cExportaciones.className = "flex flex-col gap-1.5 transition-all";
+        
+        sPmgm.min = "0.30";
+        sPmgm.max = "0.60";
+        lblMin.innerText = "0,30";
+        lblMax.innerText = "0,60";
+        if (pmgm < 0.30 || pmgm > 0.60) {
+          pmgm = 0.40;
+        }
+      }
+
+      // Sync inputs
+      sPmgm.value = pmgm;
+      updateSlidersUI();
+      recalculate();
+    }
+
+    function updateVal(param, val) {
+      const parsed = parseFloat(val);
+      if (param === 'inversion') inversion = parsed;
+      else if (param === 'gasto') gasto = parsed;
+      else if (param === 'exportaciones') exportaciones = parsed;
+      else if (param === 'pmgc') pmgc = parsed;
+      else if (param === 'pmgm') pmgm = parsed;
+
+      updateSlidersUI();
+      recalculate();
+    }
+
+    function updateSlidersUI() {
+      vInversion.innerText = formatNum(inversion);
+      vGasto.innerText = formatNum(gasto);
+      vExportaciones.innerText = formatNum(exportaciones);
+      vPmgc.innerText = formatNum(pmgc);
+      vPmgm.innerText = formatNum(pmgm);
+
+      sInversion.value = inversion;
+      sGasto.value = gasto;
+      sExportaciones.value = exportaciones;
+      sPmgc.value = pmgc;
+      sPmgm.value = pmgm;
+    }
+
+    function loadPreset(index) {
+      const p = presets[index];
+      mode = p.mode;
+      inversion = p.inversion;
+      gasto = p.gasto;
+      exportaciones = p.exportaciones;
+      pmgc = p.pmgc;
+      pmgm = p.pmgm;
+
+      // Sync structurally
+      setMode(mode);
+    }
+
+    function resetValues() {
+      loadPreset(0);
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      const btnCalc = document.getElementById("tab-btn-calculo");
+      const btnIntu = document.getElementById("tab-btn-intuicion");
+      const panelCalc = document.getElementById("tab-calculo");
+      const panelIntu = document.getElementById("tab-intuicion");
+
+      if (tab === 'calculo') {
+        btnCalc.className = "text-xs font-bold pb-2 border-b-2 border-unlp text-unlp";
+        btnIntu.className = "text-xs font-bold pb-2 border-b-2 border-transparent text-gray-500 hover:text-gray-900";
+        panelCalc.classList.remove("hidden");
+        panelIntu.classList.add("hidden");
+      } else {
+        btnCalc.className = "text-xs font-bold pb-2 border-b-2 border-transparent text-gray-500 hover:text-gray-900";
+        btnIntu.className = "text-xs font-bold pb-2 border-b-2 border-unlp text-unlp";
+        panelCalc.classList.add("hidden");
+        panelIntu.classList.remove("hidden");
+      }
+    }
+
+    function recalculate() {
+      const activeX = mode === 'abierta' ? exportaciones : 0;
+      const A = C0 + inversion + gasto + activeX;
+      const multiplier = 1 / (1 - pmgc + pmgm);
+      const Yeq = A * multiplier;
+
+      // Update feedback banner
+      fbPbi.innerText = formatNum(Yeq, 2);
+      fbPmgm.innerText = formatNum(pmgm, 2);
+      fbMult.innerText = formatNum(multiplier, 2);
+
+      // Update calculations tab
+      document.getElementById("math-mult").innerText = formatNum(multiplier, 2);
+      document.getElementById("math-aut").innerText = formatNum(A, 2);
+      document.getElementById("math-pbi").innerText = formatNum(Yeq, 2);
+
+      document.getElementById("math-step-1").innerText = "Y = (" + C0 + " + " + inversion + " + " + gasto + " + " + activeX + ") / (1 - " + formatNum(pmgc, 2) + " + " + formatNum(pmgm, 2) + ")";
+      document.getElementById("math-step-2").innerText = "Y = " + formatNum(A, 2) + " / " + formatNum((1 - pmgc + pmgm), 2);
+      document.getElementById("math-step-3").innerText = "Y* = " + formatNum(Yeq, 2);
+
+      drawGraph();
+    }
+
+    // High performance drawing engine
+    function drawGraph() {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const activeX = mode === 'abierta' ? exportaciones : 0;
+      const A = C0 + inversion + gasto + activeX;
+      const multiplier = 1 / (1 - pmgc + pmgm);
+      const Yeq = A * multiplier;
+
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Scale calculations
+      const margin = { top: 40, right: 40, bottom: 65, left: 80 };
+      const graphW = W - margin.left - margin.right;
+      const graphH = H - margin.top - margin.bottom;
+
+      const Yeq_safe = isFinite(Yeq) && Yeq > 0 ? Yeq : 800;
+      const maxVal = Math.max(1200, Math.ceil((Yeq_safe * 1.25) / 200) * 200);
+      const maxX = maxVal;
+      const maxY = maxVal;
+
+      const toScreenX = (x) => margin.left + (x / maxX) * graphW;
+      const toScreenY = (y) => H - margin.bottom - (y / maxY) * graphH;
+
+      // 1. Grid
+      ctx.strokeStyle = '#f3f4f6';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
+      const step = maxVal / 6;
+      for (let val = step; val < maxVal; val += step) {
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(val), toScreenY(0));
+        ctx.lineTo(toScreenX(val), toScreenY(maxY));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(0), toScreenY(val));
+        ctx.lineTo(toScreenX(maxX), toScreenY(val));
+        ctx.stroke();
+      }
+
+      // 2. Axes
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(0), toScreenY(0));
+      ctx.lineTo(toScreenX(maxX), toScreenY(0));
+      ctx.moveTo(toScreenX(0), toScreenY(0));
+      ctx.lineTo(toScreenX(0), toScreenY(maxY));
+      ctx.stroke();
+
+      // 3. 45 Degree Line
+      ctx.strokeStyle = '#4b5563';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(0), toScreenY(0));
+      ctx.lineTo(toScreenX(maxVal), toScreenY(maxVal));
+      ctx.stroke();
+
+      ctx.font = '500 12px Inter';
+      ctx.fillStyle = '#4b5563';
+      ctx.setLineDash([]);
+      ctx.fillText('Equilibrio PBI = DA (45°)', toScreenX(maxVal * 0.75) + 8, toScreenY(maxVal * 0.75) + 12);
+
+      // 4. DA Line
+      const xAtY0 = A;
+      const xAtYMax = A + (pmgc - pmgm) * maxY;
+
+      ctx.strokeStyle = '#00B6AC';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(xAtY0), toScreenY(0));
+      ctx.lineTo(toScreenX(xAtYMax), toScreenY(maxY));
+      ctx.stroke();
+
+      ctx.font = '600 13px Inter';
+      ctx.fillStyle = '#00B6AC';
+      ctx.fillText('Curva DA = A + (c-m)·Y', toScreenX(A + (pmgc - pmgm) * (maxY * 0.8)) + 12, toScreenY(maxY * 0.8) - 5);
+
+      // 5. Projection Lines
+      if (Yeq <= maxX && Yeq <= maxY) {
+        ctx.strokeStyle = '#00B6AC';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(Yeq), toScreenY(Yeq));
+        ctx.lineTo(toScreenX(Yeq), toScreenY(0));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(Yeq), toScreenY(Yeq));
+        ctx.lineTo(toScreenX(0), toScreenY(Yeq));
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(0, 182, 172, 0.15)';
+        ctx.beginPath();
+        ctx.arc(toScreenX(Yeq), toScreenY(Yeq), 14, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(toScreenX(Yeq), toScreenY(Yeq), 7, 0, 2 * Math.PI);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#00B6AC';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(toScreenX(Yeq), toScreenY(Yeq), 3, 0, 2 * Math.PI);
+        ctx.fillStyle = '#00B6AC';
+        ctx.fill();
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 12px Inter';
+        ctx.fillText('Eq (Y* = DA* = ' + formatNum(Yeq, 0) + ')', toScreenX(Yeq) + 12, toScreenY(Yeq) - 10);
+
+        ctx.fillStyle = '#008a82';
+        ctx.font = '600 12px Inter';
+        ctx.fillText('Y* = ' + formatNum(Yeq, 1), toScreenX(0) - 75, toScreenY(Yeq) + 4);
+        ctx.fillText('DA* = ' + formatNum(Yeq, 1), toScreenX(Yeq) - 35, toScreenY(0) + 20);
+      }
+
+      // 6. Axis markers
+      ctx.strokeStyle = '#374151';
+      ctx.lineWidth = 1.2;
+      for (let val = step; val < maxVal; val += step) {
+        const sx = toScreenX(val);
+        const sy = toScreenY(0);
+        
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, sy + 6);
+        ctx.stroke();
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '500 11px Inter';
+        ctx.fillText(formatNum(val, 0), sx - 18, sy + 22);
+      }
+
+      for (let val = step; val < maxVal; val += step) {
+        const sx = toScreenX(0);
+        const sy = toScreenY(val);
+
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 6, sy);
+        ctx.stroke();
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '500 11px Inter';
+        ctx.fillText(formatNum(val, 0), sx - 38, sy + 4);
+      }
+
+      if (A < maxX) {
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.arc(toScreenX(A), toScreenY(0), 4, 0, 2 * Math.PI);
+        ctx.fill();
+        
+        ctx.font = '600 11px Inter';
+        ctx.fillText('A = ' + formatNum(A, 0), toScreenX(A) - 20, toScreenY(0) - 10);
+      }
+
+      // 7. Labels
+      ctx.fillStyle = '#111827';
+      ctx.font = '600 13px Inter';
+      
+      ctx.save();
+      ctx.translate(margin.left - 50, H / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Oferta Agregada (PBI / Ingreso)', -60, 0);
+      ctx.restore();
+
+      ctx.fillText('Demanda Agregada (DA)', W / 2, H - 15);
+    }
+
+    // Responsive sizing
+    function setupCanvas() {
+      if (!canvas || !container) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.scale(dpr, dpr);
+      }
+      
+      drawGraph();
+    }
+
+    // Init & Events
+    window.addEventListener('resize', setupCanvas);
+    
+    // Initial configuration
+    setMode(mode);
+    setupCanvas();
+
+  </script>
+</body>
+</html>
